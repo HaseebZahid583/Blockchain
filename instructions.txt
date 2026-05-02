@@ -1,0 +1,87 @@
+Assignment: Supply Chain Management DApp using Polygon and Hardhat
+
+
+Objective:
+Develop a decentralized application (DApp) for Supply Chain Management that operates on the Polygon network, implemented using Hardhat. The system should ensure transparency, traceability, and tamper-proof recording of product movement through the supply chain.
+
+
+---
+
+Task Description:
+
+You are required to design and implement a blockchain-based supply chain solution that records and tracks products as they move from manufacturer → distributor → retailer → consumer. Each stage should be represented by a smart contract transaction deployed on the Polygon test network (e.g., Mumbai or any other).
+
+
+---
+
+Core Requirements:
+
+1. Smart Contract Development (Solidity):
+
+The names of smart contracts should be your own name e.g yourname_supplychain.sol
+
+Your name should be displayed on each page of your GUI (React App)
+
+Implement roles: Manufacturer, Distributor, Retailer, and Customer.
+
+Each product should have a unique ID and contain details such as:
+
+Product name
+
+Description
+
+Current owner
+
+Status (e.g., Manufactured, In Transit, Delivered)
+
+
+Functions to:
+
+Register new products (Manufacturer only)
+
+Transfer product ownership between roles
+
+View product history (audit trail)
+
+
+
+
+2. Deployment:
+
+Use Hardhat for:
+
+Smart contract compilation
+
+Deployment to Polygon Mumbai Testnet
+
+Testing and verification
+
+
+
+
+3. Frontend:
+
+A simple web interface (React or HTML/JS) that interacts with the deployed smart contract using Ethers.js or Web3.js.
+
+
+
+4. Deliverables:
+
+Smart contract source code (.sol file)
+
+Deployment address and transaction hash on Polygon Mumbai
+
+Frontend interface files
+
+A short report that must have steps performed from compilation to deployment and also includes working of the system including snapshots.
+
+---
+
+Evaluation Criteria:
+
+Criteria Marks
+
+Smart Contract Design & Functionality 30
+Deployment on Polygon (Mumbai Testnet) 20
+Code Structure and Documentation 20
+Frontend Interface 10

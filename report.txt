@@ -1,0 +1,298 @@
+Supply Chain Management DApp on Polygon Mumbai
+Assignment Report
+
+Student Name : Muhammad Haseeb Zahid
+Roll Number  : 22L-6800
+Course       : Blockchain & Decentralized Application Development
+Network      : Polygon Mumbai Testnet (ChainID: 80001)
+
+─────────────────────────────────────────────────────────────────────────────
+1. SYSTEM OVERVIEW
+─────────────────────────────────────────────────────────────────────────────
+
+This project implements a fully decentralized Supply Chain Management System
+on the Polygon Mumbai testnet using Hardhat, Solidity 0.8.19, and a React
+frontend powered by Ethers.js v6.
+
+The system tracks physical products through four stages:
+
+    Manufacturer → Distributor → Retailer → Customer
+
+Every ownership transfer and status change is recorded permanently on-chain,
+creating a tamper-proof, auditable history (audit trail) for each product.
+
+─────────────────────────────────────────────────────────────────────────────
+2. PROJECT STRUCTURE
+─────────────────────────────────────────────────────────────────────────────
+
+    supplychain-dapp/
+    ├── contracts/
+    │   └── MuhammadHaseebZahid_supplychain.sol   ← Solidity smart contract
+    ├── scripts/
+    │   └── deploy.js                              ← Hardhat deployment script
+    ├── test/
+    │   └── supplychain.test.js                    ← Mocha/Chai unit tests
+    ├── frontend/                                  ← Vite + React DApp
+    │   ├── src/
+    │   │   ├── App.jsx                            ← Main React component
+    │   │   ├── App.css                            ← Component styles
+    │   │   ├── index.css                          ← Global styles
+    │   │   ├── contractABI.json                   ← Contract ABI
+    │   │   └── contractConfig.js                  ← Contract address + chainId
+    │   └── package.json
+    ├── hardhat.config.js                          ← Hardhat + Mumbai config
+    ├── package.json                               ← Root project dependencies
+    ├── .env.example                               ← Environment variables template
+    └── .gitignore
+
+─────────────────────────────────────────────────────────────────────────────
+3. SMART CONTRACT DESIGN
+─────────────────────────────────────────────────────────────────────────────
+
+Contract Name : MuhammadHaseebZahid_supplychain
+Solidity      : 0.8.19
+License       : MIT
+
+3.1 Roles (Enum)
+    ┌─────────────┬───────┐
+    │ Role        │ Value │
+    ├─────────────┼───────┤
+    │ None        │   0   │
+    │ Manufacturer│   1   │
+    │ Distributor │   2   │
+    │ Retailer    │   3   │
+    │ Customer    │   4   │
+    └─────────────┴───────┘
+
+3.2 Product Status (Enum)
+    ┌─────────────┬───────┐
+    │ Status      │ Value │
+    ├─────────────┼───────┤
+    │ Manufactured│   0   │
+    │ InTransit   │   1   │
+    │ AtRetailer  │   2   │
+    │ Delivered   │   3   │
+    └─────────────┴───────┘
+
+3.3 Product Struct
+    - id           : uint256 (auto-incremented)
+    - name         : string
+    - description  : string
+    - currentOwner : address
+    - status       : Status enum
+    - timestamp    : uint256 (block.timestamp)
+
+3.4 HistoryRecord Struct
+    - owner        : address
+    - status       : Status enum
+    - timestamp    : uint256
+    - note         : string (human-readable description)
+
+3.5 Key Functions
+    ┌────────────────────────────┬─────────────────┬────────────────────────────┐
+    │ Function                   │ Access          │ Description                │
+    ├────────────────────────────┼─────────────────┼────────────────────────────┤
+    │ assignRole(addr, role)     │ Admin only      │ Assign a role to address   │
+    │ revokeRole(addr)           │ Admin only      │ Remove a role from address │
+    │ registerProduct(name,desc) │ Manufacturer    │ Register new product       │
+    │ transferToDistributor(id,a)│ Manufacturer    │ Send product to distrib.   │
+    │ transferToRetailer(id,a)   │ Distributor     │ Send product to retailer   │
+    │ transferToCustomer(id,a)   │ Retailer        │ Deliver product to customer│
+    │ getProduct(id)             │ Public view     │ Get full product details   │
+    │ getProductHistory(id)      │ Public view     │ Get complete audit trail   │
+    │ getRole(addr)              │ Public view     │ Get role of any address    │
+    │ getTotalProducts()         │ Public view     │ Total products registered  │
+    └────────────────────────────┴─────────────────┴────────────────────────────┘
+
+3.6 Events Emitted
+    - RoleAssigned(account, role)
+    - ProductRegistered(productId, name, manufacturer, timestamp)
+    - ProductTransferred(productId, from, to, newStatus, timestamp)
+
+3.7 Security Design
+    - Role-based access control via modifiers (onlyAdmin, onlyRole)
+    - Ownership check: only current owner can transfer
+    - Sequential status enforcement: each step must follow the previous
+    - Zero-address guard on role assignment
+    - Input validation (non-empty name/description)
+
+─────────────────────────────────────────────────────────────────────────────
+4. STEPS: COMPILATION TO DEPLOYMENT
+─────────────────────────────────────────────────────────────────────────────
+
+Step 1 – Install Root Dependencies
+    From the project root (D:\haseeb):
+        npm install
+    This installs Hardhat, hardhat-toolbox, and dotenv.
+
+Step 2 – Configure Environment
+    Copy .env.example to .env and fill in:
+        POLYGON_MUMBAI_RPC_URL=<your Alchemy/Infura RPC URL>
+        PRIVATE_KEY=<your wallet private key (without 0x)>
+        POLYGONSCAN_API_KEY=<your PolygonScan API key>
+
+    Obtain Mumbai MATIC from: https://faucet.polygon.technology/
+
+Step 3 – Compile the Smart Contract
+    Command:
+        npm run compile
+        (or: npx hardhat compile)
+
+    Expected output:
+        Compiled 1 Solidity file successfully
+        Artifact generated: artifacts/contracts/MuhammadHaseebZahid_supplychain.sol/
+
+Step 4 – Run Tests
+    Command:
+        npm test
+        (or: npx hardhat test)
+
+    Tests verify:
+        ✓ Deployment (admin set, deployer is Manufacturer, zero products)
+        ✓ Role management (assign, revoke, access control)
+        ✓ Product registration (Manufacturer only, validation)
+        ✓ Full transfer flow (Manufacturer→Distributor→Retailer→Customer)
+        ✓ Audit trail (4 history records after full journey)
+
+Step 5 – Deploy to Polygon Mumbai
+    Command:
+        npm run deploy
+        (or: npx hardhat run scripts/deploy.js --network mumbai)
+
+    Expected output:
+        =================================================
+         Supply Chain DApp – Muhammad Haseeb Zahid
+         Roll Number : 22L-6800
+        =================================================
+        Deployer address  : 0xYourAddress
+        Deployer balance  : X.XX MATIC
+
+        Deploying MuhammadHaseebZahid_supplychain ...
+
+        ✅ Contract deployed successfully!
+        Contract address  : 0x<CONTRACT_ADDRESS>
+        Transaction hash  : 0x<TX_HASH>
+        Block number      : <BLOCK>
+        PolygonScan URL   : https://mumbai.polygonscan.com/address/0x<CONTRACT_ADDRESS>
+
+        Deployment info saved to deployment.json
+        ABI copied to frontend/src/contractABI.json
+        Contract address written to frontend/src/contractConfig.js
+
+Step 6 – Verify on PolygonScan (optional)
+    Command:
+        npx hardhat verify --network mumbai <CONTRACT_ADDRESS>
+
+Step 7 – Run the Frontend
+    From frontend/:
+        npm install   (first time only – already done during scaffold)
+        npm run dev
+
+    Open: http://localhost:5173
+    Connect MetaMask → switch to Polygon Mumbai → use the DApp.
+
+─────────────────────────────────────────────────────────────────────────────
+5. FRONTEND INTERFACE
+─────────────────────────────────────────────────────────────────────────────
+
+Technology : React 19 + Vite 8 + Ethers.js 6
+Styling    : Custom CSS (dark theme, no external UI library)
+
+Pages / Tabs (shown based on connected wallet's role):
+
+    🦊 Connect Wallet
+       - Prompts MetaMask, checks Mumbai network, reads role from contract.
+
+    📦 Register Product  [Manufacturer only]
+       - Form: Product Name + Description → calls registerProduct()
+       - Shows transaction status and confirmation.
+
+    🔄 Transfer Product  [Manufacturer / Distributor / Retailer]
+       - Visual pipeline showing current stage.
+       - Form: Product ID + Target Address → calls correct transfer function.
+
+    🔍 Query Product  [All roles]
+       - Search by Product ID.
+       - Displays: name, description, current owner, status badge.
+       - Full audit trail timeline with timestamps and notes.
+
+    ⚙️ Admin Panel  [Admin only]
+       - Assign any role to any wallet address.
+
+Name "Muhammad Haseeb Zahid" and roll number "22L-6800" appear in:
+    - Header (top of every page)
+    - Footer (bottom of every page)
+
+─────────────────────────────────────────────────────────────────────────────
+6. DEPLOYMENT DETAILS (fill in after deploying)
+─────────────────────────────────────────────────────────────────────────────
+
+    Network           : Polygon Mumbai Testnet
+    Chain ID          : 80001
+    Contract Name     : MuhammadHaseebZahid_supplychain
+    Contract Address  : 0x________________________________________________
+    Transaction Hash  : 0x________________________________________________
+    Block Number      : __________________________________________________
+    Deployer Address  : 0x________________________________________________
+    PolygonScan URL   : https://mumbai.polygonscan.com/address/0x__________
+
+─────────────────────────────────────────────────────────────────────────────
+7. HOW THE SYSTEM WORKS (Flow)
+─────────────────────────────────────────────────────────────────────────────
+
+    1. Admin deploys contract → becomes admin + Manufacturer.
+    2. Admin assigns roles to other addresses via assignRole().
+    3. Manufacturer registers a product:
+           registerProduct("Widget A", "Industrial widget")
+           → Product ID #1 created, status = Manufactured
+           → HistoryRecord[0] saved on-chain
+    4. Manufacturer transfers to Distributor:
+           transferToDistributor(1, distributorAddress)
+           → Owner changes, status = InTransit
+           → HistoryRecord[1] saved
+    5. Distributor transfers to Retailer:
+           transferToRetailer(1, retailerAddress)
+           → Owner changes, status = AtRetailer
+           → HistoryRecord[2] saved
+    6. Retailer delivers to Customer:
+           transferToCustomer(1, customerAddress)
+           → Owner changes, status = Delivered
+           → HistoryRecord[3] saved
+    7. Anyone can query getProductHistory(1) to see the complete
+       4-record audit trail, fully verifiable on-chain.
+
+─────────────────────────────────────────────────────────────────────────────
+8. EVALUATION CRITERIA MAPPING
+─────────────────────────────────────────────────────────────────────────────
+
+    Smart Contract Design & Functionality (30 marks)
+        ✓ Named MuhammadHaseebZahid_supplychain.sol
+        ✓ Role-based access (Manufacturer, Distributor, Retailer, Customer)
+        ✓ Product struct with unique ID, name, description, owner, status
+        ✓ registerProduct, transferToDistributor, transferToRetailer,
+          transferToCustomer functions
+        ✓ getProductHistory for full audit trail
+        ✓ Events: ProductRegistered, ProductTransferred, RoleAssigned
+        ✓ Security: modifiers, ownership checks, sequential status
+
+    Deployment on Polygon Mumbai Testnet (20 marks)
+        ✓ Hardhat configured for mumbai network
+        ✓ deploy.js script with deployment info + ABI auto-copy
+        ✓ deployment.json records address + TX hash
+
+    Code Structure and Documentation (20 marks)
+        ✓ NatSpec comments on all contract functions
+        ✓ Inline comments throughout all files
+        ✓ Clear folder structure
+        ✓ This report documents all steps
+
+    Frontend Interface (10 marks)
+        ✓ React + Ethers.js v6
+        ✓ Student name on every page (header + footer)
+        ✓ Connect Wallet, Register, Transfer, Query, Admin tabs
+        ✓ Audit trail timeline
+        ✓ Role-based UI (tabs shown by role)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Muhammad Haseeb Zahid | Roll: 22L-6800

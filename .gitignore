@@ -1,0 +1,36 @@
+# ── Secrets (NEVER commit) ────────────────────────────────────────
+.env
+
+# ── Hardhat build output ──────────────────────────────────────────
+artifacts/
+cache/
+typechain-types/
+
+# ── Test coverage ─────────────────────────────────────────────────
+coverage/
+coverage.json
+
+# ── Hardhat gas reporter ──────────────────────────────────────────
+gasReporterOutput.json
+
+# ── Node dependencies ─────────────────────────────────────────────
+# Root-level pattern already covers ALL nested node_modules
+# (Git applies gitignore patterns recursively from their location)
+node_modules/
+
+# ── OS / editor junk ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── Logs ──────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# NOTE: deployment.json is intentionally tracked so the deployed
+#       contract address & TX hash are recorded in the repo.

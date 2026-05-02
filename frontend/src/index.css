@@ -1,0 +1,47 @@
+/* ===================================================================
+   Supply Chain DApp – Global Styles
+   Muhammad Haseeb Zahid | Roll: 22L-6800
+   =================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --primary:      #7c3aed;
+  --primary-dark: #5b21b6;
+  --secondary:    #10b981;
+  --danger:       #ef4444;
+  --warn:         #f59e0b;
+  --bg:           #0f172a;
+  --surface:      #1e293b;
+  --surface2:     #273349;
+  --border:       #334155;
+  --text:         #e2e8f0;
+  --text-muted:   #94a3b8;
+  --radius:       10px;
+  --shadow:       0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(255,255,255,0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+

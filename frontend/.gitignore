@@ -1,0 +1,23 @@
+# ── Logs ─────────────────────────────────────────────────────────
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ── Dependencies (root .gitignore already covers node_modules,
+#    but keeping this here as a belt-and-suspenders safety net) ──
+node_modules
+
+# ── Vite build output ─────────────────────────────────────────────
+dist
+dist-ssr
+
+# ── Local env overrides ───────────────────────────────────────────
+*.local
+
+# ── OS junk ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
